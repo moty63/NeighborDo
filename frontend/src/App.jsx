@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 
-const API = "http://localhost:5000/api";
+const API = "http://localhost:3150/api";
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [email, setEmail] = useState("maria@example.com");
-  const [jelszo, setJelszo] = useState("seed");
+  const [jelszo_hash, setJelszo_hash] = useState("seed");
   const [munkak, setMunkak] = useState([]);
   const [cim, setCim] = useState("");
-  const [dij, setDij] = useState(5000);
+  const [dij, setDij] = useState(3150);
   const [hely, setHely] = useState("");
 
   async function betolt() {
@@ -18,7 +18,9 @@ export default function App() {
   }
 
   useEffect(() => {
-    betolt();
+    fetch(`${API}/jobs`)
+      .then((res) => res.json())
+      .then((data) => setMunkak(data));
   }, []);
 
   async function belepes(e) {
@@ -26,7 +28,7 @@ export default function App() {
     const res = await fetch(`${API}/users/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, jelszo }),
+      body: JSON.stringify({ email, jelszo_hash }),
     });
     const data = await res.json();
     if (!res.ok) return alert(data.hiba || "Hiba");
@@ -69,7 +71,11 @@ export default function App() {
       {!user ? (
         <form onSubmit={belepes}>
           <input value={email} onChange={(e) => setEmail(e.target.value)} />
-          <input type="password" value={jelszo} onChange={(e) => setJelszo(e.target.value)} />
+          <input
+            type="password"
+            value={jelszo_hash}
+            onChange={(e) => setJelszo_hash(e.target.value)}
+          />
           <button>Belépés</button>
         </form>
       ) : (
@@ -82,9 +88,24 @@ export default function App() {
       {user?.szerepkor === "megbizo" && (
         <form onSubmit={ujMunka}>
           <h3>Új munka</h3>
-          <input placeholder="Cím" value={cim} onChange={(e) => setCim(e.target.value)} required />
-          <input type="number" value={dij} onChange={(e) => setDij(e.target.value)} required />
-          <input placeholder="Helyszín" value={hely} onChange={(e) => setHely(e.target.value)} required />
+          <input
+            placeholder="Cím"
+            value={cim}
+            onChange={(e) => setCim(e.target.value)}
+            required
+          />
+          <input
+            type="number"
+            value={dij}
+            onChange={(e) => setDij(e.target.value)}
+            required
+          />
+          <input
+            placeholder="Helyszín"
+            value={hely}
+            onChange={(e) => setHely(e.target.value)}
+            required
+          />
           <button>Mentés</button>
         </form>
       )}
